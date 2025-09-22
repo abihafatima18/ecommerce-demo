@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Demo Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <!-- Navbar -->
+  <header class="bg-white shadow sticky top-0 z-50">
+    <div class="container mx-auto flex justify-between items-center p-4">
+      <h1 class="text-2xl font-extrabold text-sky-600">E-Store</h1>
+      <button id="cartBtn" class="relative bg-sky-600 text-white px-4 py-2 rounded-lg">
+        Cart (<span id="cartCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="text-center py-16 bg-gradient-to-r from-sky-600 to-indigo-600 text-white">
+    <h2 class="text-4xl md:text-5xl font-bold mb-4">Welcome to E-Store</h2>
+    <p class="text-lg">Modern products for international customers — responsive and fast.</p>
+  </section>
+
+  <!-- Products -->
+  <section class="container mx-auto py-16 px-6">
+    <h3 class="text-3xl font-bold text-center mb-12">Our Products</h3>
+    <div id="products" class="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
+      <!-- Product Cards will be injected here -->
+    </div>
+  </section>
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar" class="fixed top-0 right-0 w-80 h-full bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+    <div class="p-4 flex justify-between items-center border-b">
+      <h3 class="text-xl font-bold">Your Cart</h3>
+      <button id="closeCart" class="text-red-500 font-bold">X</button>
+    </div>
+    <div id="cartItems" class="p-4 space-y-4"></div>
+    <div class="p-4 border-t">
+      <p class="font-semibold">Total: $<span id="cartTotal">0.00</span></p>
+      <button id="checkoutBtn" class="mt-3 w-full bg-sky-600 text-white py-2 rounded-lg hover:bg-sky-700">Checkout</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-sky-600 text-white text-center py-6 mt-16">
+    <p>&copy; 2025 E-Store. All rights reserved.</p>
+    <p class="mt-2 text-sm">Designed & Developed by <strong>Syeda Umm-e-Abiha Fatima</strong></p>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    const productsData = [
+      { name: "Running Shoes", price: 59.99, img: "https://picsum.photos/id/21/400/300" },
+      { name: "Luxury Watch", price: 120.00, img: "https://picsum.photos/id/1062/400/300" },
+      { name: "Perfume", price: 45.50, img: "https://picsum.photos/id/1025/400/300" },
+      { name: "Laptop", price: 899.00, img: "https://picsum.photos/id/180/400/300" },
+      { name: "Headphones", price: 75.25, img: "https://picsum.photos/id/1080/400/300" },
+      { name: "Smartphone", price: 650.00, img: "https://picsum.photos/id/250/400/300" },
+      { name: "Backpack", price: 39.90, img: "https://picsum.photos/id/1068/400/300" },
+      { name: "Sunglasses", price: 29.99, img: "https://picsum.photos/id/237/400/300" },
+    ];
+
+    const productsContainer = document.getElementById("products");
+    const cartSidebar = document.getElementById("cartSidebar");
+    const cartBtn = document.getElementById("cartBtn");
+    const closeCart = document.getElementById("closeCart");
+    const cartItems = document.getElementById("cartItems");
+    const cartCount = document.getElementById("cartCount");
+    const cartTotal = document.getElementById("cartTotal");
+
+    let cart = [];
+
+    // Render Products
+    productsData.forEach((p, i) => {
+      const card = document.createElement("div");
+      card.className = "bg-white p-4 rounded-xl shadow hover:shadow-xl transition";
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" class="w-full h-40 object-cover rounded-lg">
+        <h4 class="text-lg font-semibold mt-3">${p.name}</h4>
+        <p class="text-slate-600">$${p.price.toFixed(2)}</p>
+        <button onclick="addToCart(${i})" class="mt-2 bg-sky-600 text-white px-4 py-2 rounded-lg hover:bg-sky-700">Add to Cart</button>
+      `;
+      productsContainer.appendChild(card);
+    });
+
+    // Add to Cart
+    window.addToCart = (index) => {
+      const product = productsData[index];
+      const existing = cart.find(item => item.name === product.name);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCart();
+    };
+
+    // Update Cart
+    function updateCart() {
+      cartItems.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, i) => {
+        total += item.price * item.qty;
+        const div = document.createElement("div");
+        div.className = "flex justify-between items-center";
+        div.innerHTML = `
+          <div>
+            <p class="font-semibold">${item.name}</p>
+            <p class="text-sm">Qty: ${item.qty}</p>
+          </div>
+          <div>
+            <p>$${(item.price * item.qty).toFixed(2)}</p>
+            <button onclick="removeFromCart(${i})" class="text-red-500 text-sm">Remove</button>
+          </div>
+        `;
+        cartItems.appendChild(div);
+      });
+      cartCount.textContent = cart.reduce((sum, i) => sum + i.qty, 0);
+      cartTotal.textContent = total.toFixed(2);
+    }
+
+    // Remove from Cart
+    window.removeFromCart = (index) => {
+      cart.splice(index, 1);
+      updateCart();
+    };
+
+    // Toggle Cart Sidebar
+    cartBtn.addEventListener("click", () => cartSidebar.classList.remove("translate-x-full"));
+    closeCart.addEventListener("click", () => cartSidebar.classList.add("translate-x-full"));
+
+    // Checkout
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (cart.length === 0) {
+        alert("Cart is empty!");
+      } else {
+        alert("Thank you for your purchase! (Demo checkout)");
+        cart = [];
+        updateCart();
+        cartSidebar.classList.add("translate-x-full");
+      }
+    });
+  </script>
+</body>
+</html>
